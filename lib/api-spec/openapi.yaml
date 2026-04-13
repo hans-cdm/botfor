@@ -1,0 +1,452 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Minecraft Bot Control API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: bot
+    description: Minecraft bot control
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /bot/status:
+    get:
+      operationId: getBotStatus
+      tags: [bot]
+      summary: Get bot status
+      description: Returns the current status of the Minecraft bot
+      responses:
+        "200":
+          description: Bot status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+
+  /bot/connect:
+    post:
+      operationId: connectBot
+      tags: [bot]
+      summary: Connect bot to server
+      description: Connect the Minecraft bot to a server
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConnectBotBody"
+      responses:
+        "200":
+          description: Connection initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bot/disconnect:
+    post:
+      operationId: disconnectBot
+      tags: [bot]
+      summary: Disconnect bot from server
+      description: Disconnect the Minecraft bot from its current server
+      responses:
+        "200":
+          description: Bot disconnected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotStatus"
+
+  /bot/chat:
+    post:
+      operationId: sendChat
+      tags: [bot]
+      summary: Send chat message
+      description: Make the bot send a chat message in-game
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendChatBody"
+      responses:
+        "200":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bot/move:
+    post:
+      operationId: moveBot
+      tags: [bot]
+      summary: Move bot
+      description: Move the bot in a direction or to coordinates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MoveBotBody"
+      responses:
+        "200":
+          description: Move command sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bot/look:
+    post:
+      operationId: lookBot
+      tags: [bot]
+      summary: Make bot look in direction
+      description: Make the bot look at specific yaw/pitch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LookBotBody"
+      responses:
+        "200":
+          description: Look command sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /bot/jump:
+    post:
+      operationId: jumpBot
+      tags: [bot]
+      summary: Make bot jump
+      description: Make the bot jump
+      responses:
+        "200":
+          description: Jump command sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /bot/attack:
+    post:
+      operationId: attackBot
+      tags: [bot]
+      summary: Attack nearest entity
+      description: Make the bot attack the nearest mob or player
+      responses:
+        "200":
+          description: Attack command sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: No entity found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bot/dig:
+    post:
+      operationId: digBlock
+      tags: [bot]
+      summary: Dig block at position
+      description: Make the bot dig a block at the given coordinates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DigBlockBody"
+      responses:
+        "200":
+          description: Dig command sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bot/inventory:
+    get:
+      operationId: getBotInventory
+      tags: [bot]
+      summary: Get bot inventory
+      description: Returns the bot's current inventory
+      responses:
+        "200":
+          description: Inventory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotInventory"
+
+  /bot/players:
+    get:
+      operationId: getNearbyPlayers
+      tags: [bot]
+      summary: Get nearby players
+      description: Returns players near the bot
+      responses:
+        "200":
+          description: Nearby players
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/NearbyPlayers"
+
+  /bot/logs:
+    get:
+      operationId: getBotLogs
+      tags: [bot]
+      summary: Get bot logs
+      description: Returns recent bot activity logs
+      responses:
+        "200":
+          description: Bot logs
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotLogs"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    BotStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        username:
+          type: string
+        host:
+          type: ["string", "null"]
+        port:
+          type: ["integer", "null"]
+        health:
+          type: ["number", "null"]
+        food:
+          type: ["number", "null"]
+        position:
+          $ref: "#/components/schemas/Position"
+        gameMode:
+          type: ["string", "null"]
+        version:
+          type: ["string", "null"]
+      required:
+        - connected
+        - username
+
+    Position:
+      type: object
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+        z:
+          type: number
+      required:
+        - x
+        - y
+        - z
+
+    ConnectBotBody:
+      type: object
+      properties:
+        host:
+          type: string
+        port:
+          type: integer
+        username:
+          type: string
+        version:
+          type: string
+      required:
+        - host
+        - username
+
+    SendChatBody:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    MoveBotBody:
+      type: object
+      properties:
+        direction:
+          type: string
+          enum: [forward, back, left, right]
+        duration:
+          type: integer
+      required:
+        - direction
+
+    LookBotBody:
+      type: object
+      properties:
+        yaw:
+          type: number
+        pitch:
+          type: number
+      required:
+        - yaw
+        - pitch
+
+    DigBlockBody:
+      type: object
+      properties:
+        x:
+          type: number
+        y:
+          type: number
+        z:
+          type: number
+      required:
+        - x
+        - y
+        - z
+
+    InventoryItem:
+      type: object
+      properties:
+        name:
+          type: string
+        count:
+          type: integer
+        slot:
+          type: integer
+      required:
+        - name
+        - count
+        - slot
+
+    BotInventory:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/InventoryItem"
+      required:
+        - items
+
+    NearbyPlayer:
+      type: object
+      properties:
+        username:
+          type: string
+        distance:
+          type: ["number", "null"]
+      required:
+        - username
+
+    NearbyPlayers:
+      type: object
+      properties:
+        players:
+          type: array
+          items:
+            $ref: "#/components/schemas/NearbyPlayer"
+      required:
+        - players
+
+    BotLogEntry:
+      type: object
+      properties:
+        timestamp:
+          type: string
+        type:
+          type: string
+          enum: [info, chat, error, event]
+        message:
+          type: string
+      required:
+        - timestamp
+        - type
+        - message
+
+    BotLogs:
+      type: object
+      properties:
+        logs:
+          type: array
+          items:
+            $ref: "#/components/schemas/BotLogEntry"
+      required:
+        - logs
